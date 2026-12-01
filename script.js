@@ -34,7 +34,7 @@ const lessonMessages = [
   "so He sent His Son, Jesus Christ, to save us from sin. ",
   "Because of Him, every time we mess up (like dying in a video game) we can repent and retry. ",
   "This doesn't mean that we intentionally go mess up again in the same spot.",
-  "Instead, it means that we keep trying to get better and even when we do fail multiple times!",
+  "Instead, it means that we keep trying to get better even when we do fail multiple times!",
   "Eventually, we grow and get better until, with His help, we can beat the game of life!",
   "Whenever you mess up, just choose to repent and get back on track! It's like being able to re-spawn in a video game.",
   "Now try the level again, this time any time you die you will re-spawn at the green check-point."
