@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Game About Life</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="game" aria-label="A platform game. Use the arrow keys to reach the house." hidden></canvas>
+  <section class="screen" id="welcome-screen" role="dialog" aria-labelledby="welcome-message">
+    <div>
+      <p class="message" id="welcome-message">Welcome to the game of life.</p>
+      <button id="start-button" type="button">Continue</button>
+    </div>
+  </section>
+  <section class="screen screen--game-over" id="game-over-screen" role="dialog" aria-labelledby="game-over-message" hidden>
+    <div>
+      <p class="message" id="game-over-message"></p>
+      <button id="game-over-continue" type="button">Continue</button>
+    </div>
+  </section>
+  <section class="screen screen--lesson" id="lesson-screen" role="dialog" aria-labelledby="lesson-message" aria-live="polite" hidden>
+    <div>
+      <p class="message" id="lesson-message"></p>
+      <button id="lesson-continue" type="button">Continue</button>
+    </div>
+  </section>
+  <section class="screen screen--completion" id="completion-screen" role="dialog" aria-labelledby="completion-message" aria-live="polite" hidden>
+    <div>
+      <p class="message" id="completion-message"></p>
+      <button id="completion-continue" type="button">Continue</button>
+    </div>
+  </section>
+  <script src="script.js" defer></script>
+</body>
+</html>
