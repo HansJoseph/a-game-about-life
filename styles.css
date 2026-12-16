@@ -36,3 +36,37 @@ button {
   cursor: pointer;
 }
 button:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 4px; }
+.touch-controls { display: none; }
+.touch-controls[hidden] { display: none; }
+@media (pointer: coarse) {
+  .touch-controls {
+    position: fixed;
+    inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0;
+    z-index: 1;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    pointer-events: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .touch-controls__directions { display: flex; gap: 12px; }
+  .touch-control {
+    width: 68px;
+    height: 68px;
+    padding: 0;
+    border: 2px solid rgb(255 255 255 / 75%);
+    border-radius: 50%;
+    background: rgb(17 24 39 / 60%);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    touch-action: none;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .touch-control--jump { width: 76px; height: 76px; }
+  .touch-control:active { background: rgb(17 24 39 / 85%); transform: scale(0.96); }
+}

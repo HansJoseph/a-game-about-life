@@ -7,7 +7,14 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <canvas id="game" aria-label="A platform game. Use the arrow keys to reach the house." hidden></canvas>
+  <canvas id="game" aria-label="A platform game. Use the arrow keys or on-screen controls to reach the house." hidden></canvas>
+  <div class="touch-controls" id="touch-controls" aria-label="Touch controls" hidden>
+    <button class="touch-control touch-control--jump" type="button" data-control="ArrowUp" aria-label="Jump">↑</button>
+    <div class="touch-controls__directions">
+      <button class="touch-control" type="button" data-control="ArrowLeft" aria-label="Move left">←</button>
+      <button class="touch-control" type="button" data-control="ArrowRight" aria-label="Move right">→</button>
+    </div>
+  </div>
   <section class="screen" id="welcome-screen" role="dialog" aria-labelledby="welcome-message">
     <div>
       <p class="message" id="welcome-message">Welcome to the game of life.</p>

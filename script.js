@@ -1,5 +1,6 @@
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
+const touchControls = document.querySelector("#touch-controls");
 const welcomeScreen = document.querySelector("#welcome-screen");
 const welcomeMessage = document.querySelector("#welcome-message");
 const gameOverScreen = document.querySelector("#game-over-screen");
@@ -13,6 +14,7 @@ const completionScreen = document.querySelector("#completion-screen");
 const completionMessage = document.querySelector("#completion-message");
 const completionContinue = document.querySelector("#completion-continue");
 const keys = new Set();
+const touchPointers = new Map();
 const revealedSpikes = [false, false, false];
 const GAME_OVER_DELAY_MS = 800;
 const SPIKE_DEATH_ANIMATION_SECONDS = 0.7;
@@ -67,9 +69,10 @@ function reset() {
 
 function startRun() {
   reset();
-  keys.clear();
+  clearInputs();
   gameStarted = true;
   canvas.hidden = false;
+  touchControls.hidden = false;
   welcomeScreen.hidden = true;
   gameOverScreen.hidden = true;
   lessonScreen.hidden = true;
@@ -155,7 +158,8 @@ function showDeathMessage() {
 
 function die(spikeIndex = -1) {
   if (spikeIndex >= 0) revealedSpikes[spikeIndex] = true;
-  keys.clear();
+  clearInputs();
+  touchControls.hidden = true;
   if (spikeIndex >= 0) {
     const size = player.size;
     const fragments = [];
@@ -201,6 +205,7 @@ function finishDeath(afterAnimation = false) {
   if (retryMode) {
     reset();
     gameStarted = true;
+    touchControls.hidden = false;
   } else {
     gameStarted = false;
     deathMessageIndex = 0;
@@ -239,10 +244,36 @@ function onKeyDown(event) {
   if (["ArrowLeft", "ArrowRight", "ArrowUp"].includes(event.key)) event.preventDefault();
   if (!gameStarted) return;
   keys.add(event.key);
-  if (event.key === "ArrowUp" && player.grounded && !won) {
+  if (event.key === "ArrowUp") jump();
+}
+
+function jump() {
+  if (gameStarted && player.grounded && !won) {
     player.vy = -height * 1.08;
     player.grounded = false;
   }
+}
+
+function clearInputs() {
+  keys.clear();
+  touchPointers.clear();
+}
+
+function onTouchControlDown(event) {
+  event.preventDefault();
+  if (!gameStarted) return;
+  const control = event.currentTarget.dataset.control;
+  touchPointers.set(event.pointerId, control);
+  event.currentTarget.setPointerCapture(event.pointerId);
+  if (control === "ArrowUp") jump();
+}
+
+function onTouchControlEnd(event) {
+  touchPointers.delete(event.pointerId);
+}
+
+function isPressed(key) {
+  return keys.has(key) || [...touchPointers.values()].includes(key);
 }
 
 startButton.addEventListener("click", continueStartMessages);
@@ -251,7 +282,13 @@ lessonContinue.addEventListener("click", continueLesson);
 completionContinue.addEventListener("click", continueCompletion);
 window.addEventListener("keydown", onKeyDown);
 window.addEventListener("keyup", event => keys.delete(event.key));
-window.addEventListener("blur", () => keys.clear());
+window.addEventListener("blur", clearInputs);
+document.querySelectorAll(".touch-control").forEach(control => {
+  control.addEventListener("pointerdown", onTouchControlDown);
+  control.addEventListener("pointerup", onTouchControlEnd);
+  control.addEventListener("pointercancel", onTouchControlEnd);
+  control.addEventListener("lostpointercapture", onTouchControlEnd);
+});
 window.addEventListener("resize", sizeCanvas);
 
 // Main game loop
@@ -277,8 +314,8 @@ function update(dt) {
   }
   if (!gameStarted || won) return;
   const speed = width * 0.32;
-  if (keys.has("ArrowLeft")) player.x -= speed * dt;
-  if (keys.has("ArrowRight")) player.x += speed * dt;
+  if (isPressed("ArrowLeft")) player.x -= speed * dt;
+  if (isPressed("ArrowRight")) player.x += speed * dt;
   player.x = Math.max(0, Math.min(width - player.size, player.x));
 
   const oldBottom = player.y + player.size;
@@ -308,6 +345,8 @@ function update(dt) {
   if (player.grounded && player.x + player.size > width * 0.93 && player.y + player.size > height * 0.80) {
     won = true;
     gameStarted = false;
+    clearInputs();
+    touchControls.hidden = true;
     completionIndex = 0;
     showCompletionMessage();
   }
