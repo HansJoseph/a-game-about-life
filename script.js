@@ -15,6 +15,7 @@ const completionContinue = document.querySelector("#completion-continue");
 const keys = new Set();
 const revealedSpikes = [false, false, false];
 const GAME_OVER_DELAY_MS = 800;
+const SPIKE_DEATH_ANIMATION_SECONDS = 0.7;
 const startMessages = [
   "Welcome to the game of life.",
   "Your goal is to get home without dying.",
@@ -44,7 +45,7 @@ const completionMessages = [
   "God's promise is that if we follow Him, and keep trying and enduring to the end, that one day we will be able to live with Him and have Eternal Life"
 ];
 let width, height, dpr;
-let player, gameStarted = false, retryMode = false, won = false;
+let player, deathAnimation = null, gameStarted = false, retryMode = false, won = false;
 let lessonIndex = 0, deathMessageIndex = 0, completionIndex = 0, startMessageIndex = 0;
 
 function sizeCanvas() {
@@ -155,13 +156,56 @@ function showDeathMessage() {
 function die(spikeIndex = -1) {
   if (spikeIndex >= 0) revealedSpikes[spikeIndex] = true;
   keys.clear();
+  if (spikeIndex >= 0) {
+    const size = player.size;
+    const fragments = [];
+    const fragmentSize = Math.max(3, size * 0.16);
+    const columns = 4;
+    const rows = 4;
+    // Divide the player into a 4x4 grid of fragments and
+    // give each fragment a random velocity away 
+    // from the center of the player
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        // atan2(y, x) gives the angle of the vector (x,y).
+        // It accounts for the signs of x and y, so it works for all quadrants.
+        // (row - 1) / 2 is the index of the center row (1.5)
+        // (column - 1) / 2 is the index of the center column (1.5)
+        // Subtracting these from the row and column gives the vector
+        // from the center of the player to the fragment.
+        // Then adding a random value between -0.25 and 0.25 radians
+        // gives a random angle away from the center, making the burst 
+        // of fragments look more natural (less radial).
+        const angle = Math.atan2(row - (rows - 1) / 2, column - (columns - 1) / 2) + (Math.random() - 0.5) * 0.5;
+        // Random speed proportional to player size, between
+        // 2.5 and 6.0 times the player size per second
+        const speed = size * (2.5 + (Math.random() * 3.5));
+        fragments.push({
+          x: player.x + column * size / columns,
+          y: player.y + row * size / rows,
+          size: fragmentSize,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed
+        });
+      }
+    }
+    deathAnimation = { elapsed: 0, fragments };
+    gameStarted = false;
+    return;
+  }
+  finishDeath();
+}
+
+function finishDeath(afterAnimation = false) {
+  deathAnimation = null;
   if (retryMode) {
     reset();
     gameStarted = true;
   } else {
     gameStarted = false;
     deathMessageIndex = 0;
-    setTimeout(showDeathMessage, GAME_OVER_DELAY_MS);
+    if (afterAnimation) showDeathMessage();
+    else setTimeout(showDeathMessage, GAME_OVER_DELAY_MS);
   }
 }
 
@@ -221,6 +265,16 @@ function frame(time) {
 }
 
 function update(dt) {
+  if (deathAnimation) {
+    deathAnimation.elapsed += dt;
+    for (const fragment of deathAnimation.fragments) {
+      fragment.vy += height * 2.6 * dt; // gravity for fragments
+      fragment.x += fragment.vx * dt;
+      fragment.y += fragment.vy * dt;
+    }
+    if (deathAnimation.elapsed >= SPIKE_DEATH_ANIMATION_SECONDS) finishDeath(true);
+    return;
+  }
   if (!gameStarted || won) return;
   const speed = width * 0.32;
   if (keys.has("ArrowLeft")) player.x -= speed * dt;
@@ -307,8 +361,15 @@ function draw() {
   ctx.fillStyle = "#744832";
   ctx.fillRect(houseX + houseSize * 0.38, houseY - houseSize * 0.32, houseSize * 0.23, houseSize * 0.32);
 
-  ctx.fillStyle = "#5742a8";
-  ctx.fillRect(player.x, player.y, player.size, player.size);
+  if (deathAnimation) {
+    ctx.fillStyle = "#5742a8";
+    for (const fragment of deathAnimation.fragments) {
+      ctx.fillRect(fragment.x, fragment.y, fragment.size, fragment.size);
+    }
+  } else {
+    ctx.fillStyle = "#5742a8";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+  }
   ctx.fillStyle = "#243445";
   ctx.font = "600 18px system-ui, sans-serif";
   ctx.textAlign = "left";
